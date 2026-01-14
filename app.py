@@ -3,7 +3,6 @@ import pandas as pd
 import numpy as np
 import time
 import plotly.graph_objects as go
-import plotly.express as px
 from datetime import datetime
 
 # --- Configuração "Industrial SCADA" ---
@@ -73,7 +72,7 @@ def gerar_telemetria():
         'status': status
     }
     
-    # Mantém histórico curto para o gráfico (últimos 100 pontos)
+    # Mantém histórico curto para o gráfico (últimos 200 pontos)
     state['history'] = pd.concat([state['history'], pd.DataFrame([new_data])], ignore_index=True).tail(200)
     state['cycles'] += 1
     
@@ -133,16 +132,25 @@ fig_gauge = go.Figure(go.Indicator(
 ))
 fig_gauge.update_layout(height=250, margin={'t':0,'b':0}, paper_bgcolor="#121212", font={'color': "white"})
 
-# 2. Gráfico de Anomalia (Linha do Tempo)
+# 2. Gráfico de Anomalia (Linha do Tempo) - CORRIGIDO AQUI
 fig_line = go.Figure()
 fig_line.add_trace(go.Scatter(x=df['timestamp'], y=df['vibration'], name='Vibração (Hz)', line=dict(color='#00ff00')))
 fig_line.add_trace(go.Scatter(x=df['timestamp'], y=df['temperature'], name='Temperatura (°C)', line=dict(color='#ff5500'), yaxis='y2'))
 
+# Layout Corrigido (Sintaxe segura para Eixo Duplo)
 fig_line.update_layout(
     title="Análise Espectral (Vibração x Temperatura)",
     xaxis_title="Tempo Real",
-    yaxis=dict(title="Vibração (Hz)", titlefont=dict(color="#00ff00")),
-    yaxis2=dict(title="Temperatura (°C)", titlefont=dict(color="#ff5500"), overlaying='y', side='right'),
+    # Eixo Y Principal (Vibração)
+    yaxis=dict(
+        title=dict(text="Vibração (Hz)", font=dict(color="#00ff00"))
+    ),
+    # Eixo Y Secundário (Temperatura)
+    yaxis2=dict(
+        title=dict(text="Temperatura (°C)", font=dict(color="#ff5500")),
+        overlaying='y',
+        side='right'
+    ),
     template="plotly_dark",
     height=400
 )
